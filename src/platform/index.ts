@@ -193,6 +193,8 @@ export interface UpdateInfo { version: string; notes: string | null; date: strin
 export const updates = {
   /** The newer signed version on GitHub, or null when this one is the latest. Rejects when it can't be checked. */
   check: () => call<UpdateInfo | null>("update_check", undefined, () => null),
+  /** A Windows message box: "Plume X is ready" with Install and restart / Later. True to install. */
+  ask: (version: string, notes: string | null) => call<boolean>("update_ask", { version, notes }, async () => false),
   /** Downloads and installs it; Plume restarts. Save work first. */
   install: () => call<void>("update_install", undefined, () => {}),
 };

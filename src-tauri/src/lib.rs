@@ -114,7 +114,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             workspace::workspace_read, workspace::workspace_write, workspace::workspace_write_force, workspace::workspace_folder,
             workspace::workspace_set_folder, workspace::history_versions, workspace::history_keep, workspace::attachment_write,
-            workspace::appdata_read, workspace::appdata_write, updates::update_check, updates::update_install,
+            workspace::appdata_read, workspace::appdata_write, updates::update_check, updates::update_install, updates::update_ask,
             secrets::secret_get, secrets::secret_set, secrets::secret_remove,
             http::http_fetch, http::http_fetch_bytes, http::http_stream, http::http_cancel,
             notify::notify_show, hotkey::hotkey_set,
