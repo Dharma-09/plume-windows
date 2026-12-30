@@ -1,0 +1,124 @@
+/* Databases: page, linked block, views (DatabaseViews.swift). */
+.db-page { height: 100%; overflow: auto; }
+.db-page-inner { padding: 44px 28px 28px; display: flex; flex-direction: column; gap: 18px; }
+.db-head { display: flex; align-items: center; gap: 10px; }
+.db-head .db-icon { color: var(--t-teal); flex: none; }
+.db-name { flex: 1; min-width: 0; border: none; outline: none; background: transparent; color: var(--text); font: inherit; font-family: var(--font-display); font-size: 27px; font-weight: 700; min-height: 38px; padding: 0; }
+.db-name::placeholder { color: var(--text-3); }
+.db-sub { font-size: 13px; color: var(--text-2); margin-top: -8px; }
+
+.db-records { display: flex; flex-direction: column; gap: 14px; }
+.db-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.db-toolbar .spacer { flex: 1; }
+.db-query { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+.db-search { display: inline-flex; align-items: center; gap: 4px; color: var(--text-2); }
+.db-search input { width: 110px; border: none; outline: none; background: transparent; font: inherit; color: var(--text); }
+.db-qbtn { display: inline-flex; align-items: center; gap: 5px; border: none; background: transparent; color: var(--text-2); font-size: 13px; height: 26px; padding: 0 6px; border-radius: var(--radius); cursor: default; }
+.db-qbtn:hover { background: var(--bg-hover); }
+.db-qbtn.on { color: var(--accent); }
+
+.db-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 36px 0; color: var(--text-2); text-align: center; }
+.db-empty b { color: var(--text); font-size: 15px; }
+
+.db-filters { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 8px; background: color-mix(in srgb, var(--text) 3.5%, transparent); font-size: 13px; }
+.db-filter { display: flex; align-items: center; gap: 8px; }
+.db-filter .where { width: 52px; color: var(--text-2); }
+.db-filter .prop { font-weight: 500; }
+.db-filter .select, .db-filter .input { height: 24px; font-size: 12.5px; }
+.db-filter .rm { border: none; background: transparent; color: var(--text-3); padding: 0; display: inline-grid; place-items: center; }
+.db-filter .rm:hover { color: var(--text-2); }
+
+/* table */
+.db-table-wrap { overflow-x: auto; }
+.db-table { border-collapse: collapse; font-size: 13.5px; min-width: 100%; table-layout: fixed; }
+.db-table th { text-align: left; font-weight: 600; font-size: 13px; color: var(--text-2); background: color-mix(in srgb, var(--text) 4.5%, transparent); padding: 0; white-space: nowrap; }
+.db-table th .th { display: flex; align-items: center; gap: 4px; height: 34px; padding: 0 10px; border: none; background: transparent; color: inherit; font: inherit; width: 100%; text-align: left; cursor: default; }
+.db-table th .th:hover { background: var(--bg-hover); }
+.db-table td { border-bottom: 1px solid var(--border); padding: 0; height: 36px; vertical-align: middle; }
+.db-table tr:hover td { background: var(--bg-hover); }
+.db-cell { width: 100%; height: 35px; padding: 0 10px; border: none; outline: none; background: transparent; color: var(--text); font: inherit; text-overflow: ellipsis; }
+.db-cell:focus { box-shadow: inset 0 0 0 2px var(--accent-soft); background: var(--bg-elevated); }
+.db-cell.bad { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--danger) 50%, transparent); }
+select.db-cell { appearance: none; padding-right: 4px; }
+input[type="date"].db-cell { color: var(--text); font-size: 13px; }
+input[type="date"].db-cell:not(:focus):invalid, input[type="date"].db-cell.blank:not(:focus) { color: var(--text-3); }
+.db-check { display: flex; align-items: center; height: 35px; padding: 0 10px; }
+.db-check input { width: 15px; height: 15px; accent-color: var(--accent); margin: 0; }
+.db-titlecell { display: flex; align-items: center; }
+.db-titlecell .open { visibility: hidden; flex: none; margin-right: 6px; height: 22px; padding: 0 6px; font-size: 11.5px; border: 1px solid var(--border-strong); border-radius: 4px; background: var(--bg-elevated); color: var(--text-2); display: inline-flex; align-items: center; gap: 3px; cursor: default; }
+.db-table tr:hover .db-titlecell .open { visibility: visible; }
+.db-table .muted-row td { color: var(--text-2); padding: 10px; border: none; }
+.db-addrow { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 10px; color: var(--text-3); border: none; background: transparent; font: inherit; font-size: 13px; cursor: default; width: 100%; text-align: left; }
+.db-addrow:hover { background: var(--bg-hover); color: var(--text-2); }
+
+/* board */
+.db-board { display: flex; align-items: flex-start; gap: 12px; overflow-x: auto; padding-bottom: 6px; }
+.db-col { flex: none; width: 176px; padding: 10px; border-radius: 10px; background: color-mix(in srgb, var(--text) 4.5%, transparent); display: flex; flex-direction: column; gap: 8px; transition: background 0.1s; }
+.db-col.drop { background: var(--accent-soft); }
+.db-col-title { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.db-card { padding: 10px; border-radius: 7px; background: var(--bg); box-shadow: var(--shadow-1); border: 1px solid var(--border); cursor: default; text-align: left; font: inherit; color: var(--text); display: flex; flex-direction: column; gap: 4px; width: 100%; }
+.db-card:hover { border-color: var(--border-strong); }
+.db-card .date { font-size: 11.5px; color: var(--text-2); }
+.db-card.dragging { opacity: 0.4; }
+.db-link { border: none; background: transparent; padding: 0; color: var(--accent); font: inherit; text-align: left; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.db-link:hover { text-decoration: underline; }
+.db-plain { border: none; background: transparent; padding: 0; font: inherit; color: var(--text-2); text-align: left; cursor: default; }
+.db-plain:hover { color: var(--text); }
+
+/* calendar */
+.db-cal-head { display: flex; align-items: center; gap: 4px; font-weight: 600; }
+.db-cal-head .grow { flex: 1; }
+.db-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+.db-cal .wd { font-size: 11.5px; color: var(--text-2); padding: 0 2px; }
+.db-day { min-height: 66px; padding: 5px; border-radius: 4px; background: color-mix(in srgb, var(--text) 4.5%, transparent); display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.db-day .num { border: none; background: transparent; padding: 0; font: inherit; color: var(--text); text-align: left; cursor: default; width: fit-content; }
+.db-day .num.today { font-weight: 700; color: var(--accent); }
+.db-day .db-link { font-size: 11.5px; }
+.db-nodate { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; margin-top: 6px; }
+
+/* timeline */
+.db-timeline { display: flex; flex-direction: column; gap: 12px; }
+.db-tl-row { border: none; background: transparent; padding: 0; font: inherit; color: var(--text); text-align: left; cursor: default; display: flex; flex-direction: column; gap: 4px; }
+.db-tl-row .t { font-weight: 500; }
+.db-tl-row .d { font-size: 11.5px; color: var(--text-2); }
+.db-tl-track { position: relative; height: 8px; background: color-mix(in srgb, var(--text) 4%, transparent); border-radius: 4px; }
+.db-tl-bar { position: absolute; top: 0; height: 8px; border-radius: 4px; background: var(--accent); min-width: 3px; }
+
+/* chart / dashboard */
+.db-chart { display: flex; flex-direction: column; gap: 12px; }
+.db-chart h3, .db-dash h3 { margin: 0; font-size: 15px; font-weight: 600; }
+.db-bar-row { display: flex; align-items: center; gap: 10px; }
+.db-bar-row .lbl { width: 95px; flex: none; }
+.db-bar-row .bar { flex: 1; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--text) 8%, transparent); overflow: hidden; }
+.db-bar-row .bar span { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+.db-bar-row .n { font-variant-numeric: tabular-nums; min-width: 20px; text-align: right; }
+.db-dash { display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
+.db-dash .big { font-size: 22px; font-weight: 600; }
+.db-dash .db-chart { align-self: stretch; }
+
+/* record form */
+.db-form { display: flex; flex-direction: column; gap: 10px; }
+.db-form h2 { margin: 6px 0 4px; font-size: 22px; font-weight: 700; }
+.db-form-grid { display: flex; flex-direction: column; border-radius: 8px; background: color-mix(in srgb, var(--text) 3.5%, transparent); padding: 2px 12px; }
+.db-form-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 40px; border-bottom: 1px solid var(--border); }
+.db-form-row:last-child { border-bottom: none; }
+.db-form-row > label { color: var(--text); font-size: 13.5px; display: flex; align-items: center; gap: 8px; }
+.db-form-row .input, .db-form-row .select { width: 260px; }
+.db-form-row .ctl { display: flex; align-items: center; gap: 8px; }
+.db-form .err { color: var(--text-2); font-size: 13px; }
+.db-form-foot { display: flex; align-items: center; gap: 8px; width: 100%; }
+.db-form-foot .grow { flex: 1; }
+
+/* field popover */
+.db-fieldform { width: 260px; padding: 8px; display: flex; flex-direction: column; gap: 10px; }
+.db-fieldform h4 { margin: 0; font-size: 14px; }
+.db-fieldform .input, .db-fieldform .select { width: 100%; }
+.db-fieldform .err { font-size: 12px; color: var(--text-3); }
+.db-fieldform .actions { display: flex; justify-content: flex-end; gap: 6px; }
+
+/* the linked block inside a note */
+.db-block { padding: 10px 0; display: flex; flex-direction: column; gap: 10px; width: 100%; user-select: none; }
+.db-block-title { display: inline-flex; align-items: center; gap: 6px; border: none; background: transparent; padding: 0; font: inherit; font-weight: 600; font-size: 15px; color: var(--text); cursor: pointer; width: fit-content; }
+.db-block-title:hover { text-decoration: underline; }
+.db-viewbtn { display: inline-flex; align-items: center; gap: 6px; width: 142px; }
+.db-viewbtn .grow { flex: 1; text-align: left; }

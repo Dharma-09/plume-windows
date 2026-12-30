@@ -1,0 +1,22 @@
+import { start, ok } from "./lib.mjs";
+const t = await start(); const { page } = t;
+const extra = () => page.evaluate(() => (JSON.parse(localStorage.getItem("plume.prefs") || "{}").extra) || {});
+await page.keyboard.press("Control+,"); await page.waitForTimeout(400);
+await page.locator(".set-row", { hasText: "General" }).first().click(); await page.waitForTimeout(300);
+await t.step("theme select dark applies", async () => { await page.locator(".set-content select").first().selectOption("dark"); await page.waitForTimeout(300); ok(await page.evaluate(() => document.documentElement.dataset.theme) === "dark"); await t.shot("11-dark-settings"); });
+await t.step("theme light", async () => { await page.locator(".set-content select").first().selectOption("light"); await page.waitForTimeout(300); ok(await page.evaluate(() => document.documentElement.dataset.theme) === "light"); });
+await t.step("tray select options", async () => { const o = await page.locator(".set-content select").nth(1).locator("option").allInnerTexts(); console.log("  ", o.join("|")); ok(o.length === 4); });
+await t.step("Send a test (graceful)", async () => { await page.getByRole("button", { name: "Send a test" }).click(); await page.waitForTimeout(300); ok(/Sent\./.test(await page.locator(".set-content").innerText())); });
+await t.step("autostart error shown gracefully", async () => { await page.locator('[aria-label="Open Plume at login"]').click(); await page.waitForTimeout(400); console.log("  ", (await page.locator(".set-content").innerText()).match(/Open Plume at login[^\n]*\n[^\n]*/)?.[0]?.replace(/\n/g," / ")); });
+await t.step("weather city persist", async () => { await page.getByPlaceholder("e.g. Toronto").fill("Toronto"); await page.getByPlaceholder("Street, city").fill("1 Main St"); await page.waitForTimeout(200); const e = await extra(); ok(e["calendar.weatherCity"] === "Toronto" && e["calendar.homeAddress"] === "1 Main St", JSON.stringify(e)); });
+await t.step("time zones add/remove", async () => { const s = page.locator(".set-zones select"); await s.selectOption("Asia/Tokyo"); await s.selectOption("Europe/London"); await page.waitForTimeout(200); ok(await page.locator(".set-zone").count() === 2); await t.shot("11-zones"); await page.locator('[title="Remove Asia/Tokyo"]').click(); ok(await page.locator(".set-zone").count() === 1); });
+await page.reload(); await page.waitForSelector(".shell"); await page.waitForTimeout(500);
+await t.step("persist after reload", async () => { const e = await extra(); ok(e["calendar.weatherCity"] === "Toronto" && JSON.stringify(e["calendar.extraTimeZones"]) === '["Europe/London"]', JSON.stringify(e)); ok(await page.evaluate(() => document.documentElement.dataset.theme) === "light"); });
+await t.step("Notes pane: icon + font persist", async () => {
+  await page.keyboard.press("Control+,"); await page.locator(".set-row", { hasText: "Notes & pages" }).first().click(); await page.waitForTimeout(300);
+  await page.locator('.set-content input[placeholder="📝"]').fill("🚀"); await page.locator(".set-content select").first().selectOption("serif"); await page.waitForTimeout(200);
+  const e = await extra(); ok(e["newPage.icon"] === "🚀" && e["newPage.font"] === "serif", JSON.stringify(e));
+  await page.keyboard.press("Escape"); await page.waitForTimeout(300); await page.keyboard.press("Control+n"); await page.waitForTimeout(600); await t.shot("11-newpage");
+  console.log("  new page icon:", await page.locator(".sb-list .sb-row .ic").first().innerText());
+});
+await t.finish();

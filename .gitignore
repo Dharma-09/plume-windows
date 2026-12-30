@@ -1,0 +1,12 @@
+node_modules
+dist
+target
+src-tauri/gen
+*.log
+release/
+e2e/**/*.png
+e2e/**/*.err
+e2e/native-*
+tools/dev-license.mjs
+src-tauri/target*/
+*.key

@@ -1,0 +1,24 @@
+import { launch, URL } from "../helpers.mjs";
+import { installMock } from "./mock.mjs";
+const { browser, ctx, page, errors } = await launch();
+await installMock(page);
+await page.goto(URL, { waitUntil: "domcontentloaded", timeout: 120000 });
+await page.waitForSelector("text=New page", { timeout: 120000 }); await page.waitForTimeout(800);
+const k = page.keyboard; const w = (n = 300) => page.waitForTimeout(n);
+await page.getByText("New page", { exact: true }).first().click(); await w(600);
+await k.type("Dict"); await k.press("Enter"); await k.type("before"); await w(300);
+await page.locator(".ne-tool", { hasText: "Dictate" }).click(); await w(600);
+console.log("button now:", await page.locator(".ne-tool.rec").count(), await page.evaluate(() => window.__calls.map((c) => c[0]).filter((c) => /speech/.test(c))));
+await page.evaluate(() => window.__emit("speech://result", { text: "hello wor", final: false })); await w(200);
+await page.evaluate(() => window.__emit("speech://result", { text: "hello world", final: true })); await w(200);
+await page.evaluate(() => window.__emit("speech://result", { text: "second phrase", final: false })); await w(400);
+console.log("blocks:", await page.evaluate(() => [...document.querySelectorAll("[data-block]")].map((r) => r.querySelector("[data-bt]")?.textContent)));
+await page.screenshot({ path: "e2e/notes/aa3.png" });
+await page.locator(".ne-tool", { hasText: "Stop" }).click(); await w(400);
+console.log("after stop:", await page.evaluate(() => window.__calls.map((c) => c[0]).filter((c) => /speech/.test(c))));
+// error path
+await page.locator(".ne-tool", { hasText: "Dictate" }).click(); await w(400);
+await page.evaluate(() => window.__emit("speech://error", "No microphone: connect one")); await w(400);
+console.log("error shown:", await page.evaluate(() => document.querySelector(".ne-error")?.textContent), await page.locator(".ne-tool.rec").count());
+console.log(errors.filter((e) => !/404|win is not iterable|reading 'start'/.test(e)));
+await browser.close();

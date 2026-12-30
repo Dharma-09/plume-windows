@@ -1,0 +1,14 @@
+import { open, addEvent, evs } from "./lib.mjs";
+const { browser, page, errors } = await open("Week");
+const log = (...a) => console.log(...a);
+page.on("requestfinished", async (r) => { const resp = await r.response(); if (resp && resp.status() === 404) console.log("404:", r.url()); });
+await addEvent(page, "Persist me tomorrow 4pm every week");
+await page.locator(".cal-side-row", { hasText: "Holidays in" }).click();
+await page.reload(); await page.waitForTimeout(1500);
+await page.getByText("Calendar", { exact: true }).first().click(); await page.waitForTimeout(800);
+log("after reload:", await evs(page), "chips:", await page.locator(".cal-chip").count());
+log("holiday hidden persisted:", await page.locator(".cal-side-row", { hasText: "Holidays in" }).locator(".cal-check svg").count() === 0);
+await page.getByTitle("Next (Ctrl+→)").click(); await page.waitForTimeout(400);
+log("repeat next week:", await evs(page));
+log("errors", errors);
+await browser.close();

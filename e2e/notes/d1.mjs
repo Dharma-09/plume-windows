@@ -1,0 +1,12 @@
+import { boot, newPage, blocks, shot } from "./h.mjs";
+const { browser, page, errors } = await boot();
+await newPage(page);
+const k = page.keyboard; const w=(n=200)=>page.waitForTimeout(n);
+await k.type("Slash test"); await k.press("Enter"); await w();
+await k.type("/"); await w(300);
+await shot(page, "d1-slash");
+const items = await page.evaluate(()=>[...document.querySelectorAll(".slash *, [class*=slash] *")].filter(e=>e.children.length===0 && e.textContent.trim()).map(e=>e.textContent.trim()));
+console.log(items.join(" | "));
+console.log(await page.evaluate(()=>document.querySelector("[class*=slash]")?.className));
+await k.press("Escape");
+await browser.close();

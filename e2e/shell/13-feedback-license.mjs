@@ -1,0 +1,34 @@
+import { start, ok } from "./lib.mjs";
+import { URL } from "../helpers.mjs";
+const t = await start(); const { page } = t;
+let posted = null;
+await page.route("**/feedback", async (r) => { posted = JSON.parse(r.request().postData() || "{}"); await r.fulfill({ status: 200, contentType: "application/json", body: "{}" }); });
+await page.keyboard.press("Control+,"); await page.waitForTimeout(400);
+await page.locator(".set-row", { hasText: "Report a Bug" }).first().click(); await page.waitForTimeout(300);
+const send = page.getByRole("button", { name: "Send report" });
+await t.step("send disabled when empty", async () => ok(await send.isDisabled()));
+const [a, b] = [page.locator(".fb-text").nth(0), page.locator(".fb-text").nth(1)];
+await t.step("disabled with <5 chars", async () => { await a.fill("abcd"); await b.fill("abcde"); ok(await send.isDisabled()); });
+await t.step("enabled when 5+/5+", async () => { await a.fill("abcde"); ok(!(await send.isDisabled())); });
+await t.step("bad email disables", async () => { await page.locator('.fb-form input[type=email]').fill("nope"); ok(await send.isDisabled()); await page.locator('.fb-form input[type=email]').fill("me@x.com"); ok(!(await send.isDisabled())); });
+await t.step("kind toggle changes labels", async () => { await page.getByRole("button", { name: "An idea" }).click(); ok(/What's the idea/.test(await page.locator(".fb-form").innerText())); await page.getByRole("button", { name: "Something's wrong" }).click(); });
+await t.step("form text survives pane switch", async () => { await page.locator(".set-row", { hasText: "About" }).click(); await page.locator(".set-row", { hasText: "Report a Bug" }).click(); ok(await a.inputValue() === "abcde"); });
+await t.shot("13-feedback");
+await t.step("submit posts + thanks", async () => { await send.click(); await page.waitForTimeout(600); console.log("  posted:", JSON.stringify(posted)); ok(posted && posted.appId === "plume" && posted.type === "bug" && /Windows/.test(posted.finding)); ok(/Thanks, report sent/.test(await page.locator(".set-content").innerText())); await t.shot("13-thanks"); });
+await t.step("send another resets", async () => { await page.getByRole("button", { name: "Send another" }).click(); ok(await a.inputValue() === ""); });
+await t.step("server error shown", async () => { await page.unroute("**/feedback"); await page.route("**/feedback", (r) => r.fulfill({ status: 500, contentType: "application/json", body: '{"error":"Too many reports"}' })); await a.fill("hello world"); await b.fill("something fine"); await a.press("Control+Enter"); await page.waitForTimeout(500); ok(/Too many reports/.test(await page.locator(".fb-form").innerText())); });
+await t.step("network failure message", async () => { await page.unroute("**/feedback"); await page.route("**/feedback", (r) => r.abort()); await send.click(); await page.waitForTimeout(500); ok(/Couldn't send/.test(await page.locator(".fb-form").innerText())); });
+await t.step("uncheck PC details", async () => { await page.unroute("**/feedback"); posted = null; await page.route("**/feedback", async (r) => { posted = JSON.parse(r.request().postData() || "{}"); await r.fulfill({ status: 200, body: "{}" }); }); await page.locator(".fb-check input").uncheck(); await send.click(); await page.waitForTimeout(500); ok(posted && !/Windows/.test(posted.finding)); });
+await page.getByRole("button", { name: "Send another" }).click().catch(() => {});
+// about
+await t.step("about pane", async () => { await page.locator(".set-row", { hasText: "About" }).click(); await page.waitForTimeout(300); await t.shot("13-about"); const x = await page.locator(".set-content").innerText(); console.log("  ", x.replace(/\n+/g, " / ").slice(0, 220)); ok(/Version/.test(x)); });
+await t.step("about report link opens site", async () => { const [pop] = await Promise.all([page.waitForEvent("popup", { timeout: 3000 }).catch(() => null), page.getByRole("button", { name: /Report a bug or request/ }).click()]); console.log("  popup:", pop?.url()); });
+// license
+await t.step("licence pane (browser free)", async () => { await page.locator(".set-row", { hasText: "Licence" }).click(); await page.waitForTimeout(300); await t.shot("13-licence"); console.log("  ", (await page.locator(".lic-hero").innerText()).replace(/\n/g, " / ")); });
+await page.goto(URL + "?license-preview"); await page.waitForSelector(".shell"); await page.waitForTimeout(800);
+await t.step("lock screen preview renders", async () => { ok(await page.locator(".lock-scrim").count()); await t.shot("13-lock"); });
+await t.step("lock: Unlock disabled until key+email", async () => { const u = page.getByRole("button", { name: "Unlock" }); ok(await u.isDisabled()); await page.locator("#lock-key").fill("SN9-AAAA"); ok(await u.isDisabled()); await page.locator("#lock-email").fill("a@b.com"); ok(!(await u.isDisabled())); });
+await t.step("lock: unlock failure shows message + shake", async () => { await page.locator("#lock-email").press("Enter"); await page.waitForTimeout(500); console.log("  note:", await page.locator(".lock-note").innerText()); await t.shot("13-lock-error"); });
+await t.step("lock blocks shortcuts", async () => { await page.keyboard.press("Control+p"); ok(!(await page.locator(".pal").count())); });
+await t.step("lock: Tab focus stays? / buttons present", async () => { const b = await page.locator(".lock-scrim button").allInnerTexts(); console.log("  ", b.join("|")); });
+await t.finish();

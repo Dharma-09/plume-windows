@@ -1,0 +1,14 @@
+import { boot, newPage } from "./h.mjs";
+const { browser, page, errors } = await boot();
+const k = page.keyboard; const w = (n = 300) => page.waitForTimeout(n);
+await newPage(page); await k.type("Fonts"); await k.press("Enter"); await k.type("The quick brown fox"); await w(500);
+await page.screenshot({ path: "e2e/notes/aa4-editor.png" });
+await page.locator(".ne-tool", { hasText: "Typewriter" }).click(); await w(900);
+await k.press("Control+Shift+F"); await w(600);
+console.log("face prefs", await page.evaluate(() => Object.entries(JSON.parse(localStorage.getItem("plume.prefs") || "{}")).filter(([a]) => /typewriter/.test(a)).slice(0, 5)), await page.evaluate(() => document.fonts.check('16px "Courier Prime"')), await page.evaluate(() => [...document.fonts].map((f) => f.family + ":" + f.status)));
+await page.screenshot({ path: "e2e/notes/aa4-tw.png" });
+await k.press("Escape"); await w(500);
+await page.locator(".ne-bar .ne-tool", { hasText: "Private" }).click(); await w(400);
+await page.screenshot({ path: "e2e/notes/aa4-share.png" });
+console.log(errors.filter((e) => !/404/.test(e)));
+await browser.close();

@@ -1,0 +1,66 @@
+/* Plume design tokens. Light by default, dark when <html data-theme="dark"> (or "system" and the OS is dark). */
+:root {
+  --font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --font-serif: "Iowan Old Style", "Georgia", "Cambria", serif;
+  --font-mono: "Cascadia Code", "Consolas", "SF Mono", monospace;
+
+  --bg: #ffffff; --bg-sidebar: #f7f7f5; --bg-elevated: #ffffff; --bg-hover: rgba(55, 53, 47, 0.06); --bg-active: rgba(55, 53, 47, 0.1);
+  --bg-input: rgba(242, 241, 238, 0.6); --bg-selection: rgba(35, 131, 226, 0.14);
+  --text: #37352f; --text-2: rgba(55, 53, 47, 0.65); --text-3: rgba(55, 53, 47, 0.4);
+  --border: rgba(55, 53, 47, 0.09); --border-strong: rgba(55, 53, 47, 0.16);
+  --accent: #2383e2; --accent-hover: #0b6ec5; --accent-soft: rgba(35, 131, 226, 0.12); --on-accent: #fff;
+  --danger: #eb5757; --warn: #d9730d; --ok: #0f7b6c;
+  --shadow-1: 0 1px 2px rgba(15, 15, 15, 0.08); --shadow-2: 0 4px 14px rgba(15, 15, 15, 0.12), 0 0 0 1px rgba(15, 15, 15, 0.06);
+  --shadow-3: 0 12px 40px rgba(15, 15, 15, 0.22), 0 0 0 1px rgba(15, 15, 15, 0.08);
+  --radius-s: 4px; --radius: 6px; --radius-l: 10px; --radius-xl: 14px;
+  --sidebar-w: 248px;
+
+  /* Notion block colours: text and soft backgrounds */
+  --c-gray: #787774; --c-brown: #9f6b53; --c-orange: #d9730d; --c-yellow: #cb912f; --c-green: #448361; --c-blue: #337ea9; --c-purple: #9065b0; --c-pink: #c14c8a; --c-red: #d44c47;
+  --c-gray-bg: #f1f1ef; --c-brown-bg: #f4eeee; --c-orange-bg: #fbecdd; --c-yellow-bg: #fbf3db; --c-green-bg: #edf3ec; --c-blue-bg: #e7f3f8; --c-purple-bg: #f6f3f9; --c-pink-bg: #faf1f5; --c-red-bg: #fdebec;
+  /* tag/calendar palette (the Mac's system colours) */
+  --t-red: #ff3b30; --t-orange: #ff9500; --t-yellow: #ffcc00; --t-green: #34c759; --t-mint: #00c7be; --t-teal: #30b0c7; --t-blue: #007aff; --t-indigo: #5856d6; --t-purple: #af52de; --t-pink: #ff2d55; --t-brown: #a2845e; --t-gray: #8e8e93;
+  color-scheme: light;
+}
+:root[data-theme="dark"] { --dark: 1; }
+@media (prefers-color-scheme: dark) { :root[data-theme="system"] { --dark: 1; } }
+:root[data-theme="dark"] {
+  --bg: #191919; --bg-sidebar: #202020; --bg-elevated: #252525; --bg-hover: rgba(255, 255, 255, 0.055); --bg-active: rgba(255, 255, 255, 0.09);
+  --bg-input: rgba(255, 255, 255, 0.05); --bg-selection: rgba(35, 131, 226, 0.3);
+  --text: rgba(255, 255, 255, 0.9); --text-2: rgba(255, 255, 255, 0.6); --text-3: rgba(255, 255, 255, 0.36);
+  --border: rgba(255, 255, 255, 0.09); --border-strong: rgba(255, 255, 255, 0.16);
+  --accent: #529cca; --accent-hover: #6cb0dd; --accent-soft: rgba(82, 156, 202, 0.18);
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4); --shadow-2: 0 4px 14px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --shadow-3: 0 12px 40px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.1);
+  --c-gray: #9b9b9b; --c-brown: #bb8f74; --c-orange: #ffa344; --c-yellow: #ffdc49; --c-green: #4dab9a; --c-blue: #5e9fd1; --c-purple: #9a6dd7; --c-pink: #e255a1; --c-red: #ff7369;
+  --c-gray-bg: #373737; --c-brown-bg: #4a3228; --c-orange-bg: #5c3b23; --c-yellow-bg: #564328; --c-green-bg: #243d30; --c-blue-bg: #143a4e; --c-purple-bg: #3c2d49; --c-pink-bg: #4e2c3c; --c-red-bg: #5d2a26;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] {
+    --bg: #191919; --bg-sidebar: #202020; --bg-elevated: #252525; --bg-hover: rgba(255, 255, 255, 0.055); --bg-active: rgba(255, 255, 255, 0.09);
+    --bg-input: rgba(255, 255, 255, 0.05); --bg-selection: rgba(35, 131, 226, 0.3);
+    --text: rgba(255, 255, 255, 0.9); --text-2: rgba(255, 255, 255, 0.6); --text-3: rgba(255, 255, 255, 0.36);
+    --border: rgba(255, 255, 255, 0.09); --border-strong: rgba(255, 255, 255, 0.16);
+    --accent: #529cca; --accent-hover: #6cb0dd; --accent-soft: rgba(82, 156, 202, 0.18);
+    --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4); --shadow-2: 0 4px 14px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    --shadow-3: 0 12px 40px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.1);
+    --c-gray: #9b9b9b; --c-brown: #bb8f74; --c-orange: #ffa344; --c-yellow: #ffdc49; --c-green: #4dab9a; --c-blue: #5e9fd1; --c-purple: #9a6dd7; --c-pink: #e255a1; --c-red: #ff7369;
+    --c-gray-bg: #373737; --c-brown-bg: #4a3228; --c-orange-bg: #5c3b23; --c-yellow-bg: #564328; --c-green-bg: #243d30; --c-blue-bg: #143a4e; --c-purple-bg: #3c2d49; --c-pink-bg: #4e2c3c; --c-red-bg: #5d2a26;
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; }
+body { font-family: var(--font); font-size: 14px; line-height: 1.45; color: var(--text); background: var(--bg); -webkit-font-smoothing: antialiased; overflow: hidden; user-select: none; }
+input, textarea, [contenteditable], .selectable { user-select: text; }
+button { font: inherit; color: inherit; }
+::selection { background: var(--bg-selection); }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 10px; border: 3px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-3); background-clip: content-box; border: 3px solid transparent; }
+::-webkit-scrollbar-track { background: transparent; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+@media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }

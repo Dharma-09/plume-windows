@@ -1,0 +1,14 @@
+import { boot, newPage } from "./h.mjs";
+const { browser, page, errors, ctx } = await boot();
+const k = page.keyboard; const w = (n = 300) => page.waitForTimeout(n);
+await newPage(page); await k.type("Histo"); await k.press("Enter"); await k.type("first line"); await w(1500);
+await page.reload({ waitUntil: "domcontentloaded" }); await page.waitForSelector("text=New page"); await w(1000);
+await page.getByText("Histo", { exact: true }).first().click(); await w(600);
+await page.locator(".ne-tool", { hasText: "Typewriter" }).click(); await w(800);
+await k.type(" and more typed here"); await w(1200);
+await k.press("Escape"); await w(700);
+const keys = await page.evaluate(() => Object.keys(localStorage).filter((x) => x.includes("history")));
+console.log("history keys", keys);
+const vs = keys.length ? await page.evaluate((x) => JSON.parse(localStorage.getItem(x)).length, keys[0]) : 0;
+console.log("versions", vs, errors);
+await browser.close();

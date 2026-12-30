@@ -1,0 +1,10 @@
+import { start, ok } from "./lib.mjs";
+const t = await start(); const { page } = t;
+const pr = async (k) => { await page.keyboard.press(k); await page.waitForTimeout(350); };
+await page.locator(".sb-row", { hasText: "Tasks" }).first().click(); await page.waitForTimeout(300);
+await t.step("Ctrl+F on Tasks", async () => { await pr("Control+f"); ok(await page.locator(".wsearch").count()); await page.keyboard.type("walk"); await page.waitForTimeout(300); ok(/Walk for 30/.test(await page.locator(".wsearch").innerText())); });
+await t.step("result opens detail then Esc closes only sheet", async () => { await page.locator(".wline", { hasText: "Walk for" }).click(); await page.waitForTimeout(300); ok(await page.locator(".scrim").count()); await pr("Escape"); ok(!(await page.locator(".scrim").count())); ok(await page.locator(".wsearch").count(), "search closed too"); });
+await t.step("Esc leaves search", async () => { await pr("Escape"); ok(!(await page.locator(".wsearch").count())); });
+await t.step("search note result opens note and exits search", async () => { await pr("Control+f"); await page.keyboard.type("welcome"); await page.locator(".wline", { hasText: "Welcome to Plume" }).first().click(); await page.waitForTimeout(400); ok(!(await page.locator(".wsearch").count())); });
+await t.step("palette Search everything from note, open result", async () => { await pr("Control+p"); await page.keyboard.type("plan"); await page.locator(".pal-row", { hasText: "Search everything" }).click(); await page.waitForTimeout(500); ok(await page.locator(".wsearch").count()); await page.locator(".wline").first().click(); await page.waitForTimeout(400); });
+await t.finish();

@@ -1,0 +1,22 @@
+import { boot, newPage, blocks, shot } from "./h.mjs";
+const { browser, page, errors, ctx } = await boot();
+const k0 = page.keyboard; const w=(n=300)=>page.waitForTimeout(n);
+const k = { type:(s,o)=>k0.type(s,o), press: async(x)=>{ await k0.press(x); await w(130);} };
+const res=[]; const ok=(n,c,x="")=>{res.push([n,c?"PASS":"FAIL",String(x).slice(0,160)]);};
+const kinds = ()=>page.evaluate(()=>[...document.querySelectorAll("[data-block]")].map(r=>(r.querySelector("[data-bt]")?.textContent??"")));
+await newPage(page); await k.type("Lock"); await k.press("Enter"); await k.type("[] t1"); await k.press("Enter"); await k.type("text"); await w(400);
+await page.locator('[aria-label="Page actions"]').click(); await w(250); await page.locator(".popover .ap-row",{hasText:"Lock page"}).click(); await w(400);
+const t = page.locator(".ne-blocks .bt").nth(1); await t.click({force:true}); await k0.type("ZZZ"); await w(300);
+ok("locked: typing blocked", (await kinds())[1]==="text", await kinds());
+ok("locked: checkbox disabled", await page.locator(".br-check").first().isDisabled());
+await k0.press("Backspace"); await k0.press("Delete"); await w(200);
+ok("locked: delete blocked", (await kinds()).length===2, await kinds());
+ok("locked: tail 'click to add' hidden", !(await page.locator(".ne-tail .faint").count()));
+await k0.press("Control+Alt+t").catch(()=>{}); await w(300); console.log("ctrl+alt+t typewriter on locked:", await page.evaluate(()=>!!document.querySelector(".tw-root"))); await k0.press("Escape");
+await shot(page,"y1-locked");
+// reload persists lock
+await page.reload({waitUntil:"domcontentloaded"}); await page.waitForSelector("text=New page"); await w(1200);
+await page.getByText("Notes",{exact:true}).first().click(); await w(500); await page.locator(".np-row",{hasText:"Lock"}).click(); await w(500);
+ok("lock persists", await page.evaluate(()=>document.querySelector(".ne-title").contentEditable==="false"));
+console.table(res); console.log(errors);
+await browser.close();

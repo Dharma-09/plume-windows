@@ -1,0 +1,11 @@
+import { launch, URL } from "../helpers.mjs";
+const { browser, page, errors } = await launch();
+await page.goto(URL); await page.waitForTimeout(2000);
+await page.screenshot({ path: "e2e/area-db/s0.png" });
+const btn = page.locator('[title="New database from template"]');
+console.log("addbtn", await btn.count());
+await btn.first().click(); await page.waitForTimeout(300);
+await page.screenshot({ path: "e2e/area-db/s1.png" });
+console.log(await page.locator('[role=menu]').innerText().catch(e=>"nomenu"));
+console.log(errors);
+await browser.close();

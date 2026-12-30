@@ -1,0 +1,44 @@
+import { boot, newPage, blocks, shot } from "./h.mjs";
+const { browser, page, errors, ctx } = await boot();
+await ctx.grantPermissions(["clipboard-read","clipboard-write"]);
+await newPage(page);
+const k = page.keyboard; const w=(n=250)=>page.waitForTimeout(n);
+const html = ()=>page.evaluate(()=>document.querySelectorAll(".br .bt")[0]?.innerHTML);
+const raw = async ()=>(await blocks(page)).map(b=>b.text);
+await k.type("Inline"); await k.press("Enter"); await w(300);
+await k.type("hello world foo bar"); await w(100);
+// select "world": Home, 6 right, shift+5 right
+await k.press("Control+Home"); for (let i=0;i<6;i++) await k.press("ArrowRight"); await k.press("Shift+ArrowRight+ArrowRight+ArrowRight+ArrowRight+ArrowRight".split("+").slice(0,2).join("+"));
+for (let i=0;i<4;i++) await k.press("Shift+ArrowRight");
+await w(600);
+console.log("sel:", await page.evaluate(()=>getSelection().toString()));
+await shot(page, "e1-formatbar");
+console.log("formatbar:", await page.evaluate(()=>document.querySelector(".formatbar")?.innerText));
+await k.press("Control+b"); await w(200);
+console.log("bold:", await raw(), await html());
+await k.press("Control+b"); await w(200);
+console.log("unbold:", await raw());
+await k.press("Control+i"); await w(200); console.log("italic:", await raw());
+await k.press("Control+i"); await w(200);
+await k.press("Control+e"); await w(200); console.log("code:", await raw());
+await k.press("Control+e"); await w(200);
+await k.press("Control+Shift+x"); await w(200); console.log("strike:", await raw());
+await k.press("Control+Shift+x"); await w(200); console.log("unstrike:", await raw());
+// format bar buttons
+await w(500);
+const fb = (t)=>page.locator(`.formatbar [title^="${t}"]`);
+await fb("Bold").click(); await w(200); console.log("bar bold:", await raw());
+await fb("Bold").click().catch(e=>console.log("bar bold 2 err", String(e).slice(0,80))); await w(200); console.log("bar unbold:", await raw());
+await page.locator(".formatbar-color").click().catch(e=>console.log("color err",String(e).slice(0,100))); await w(300);
+await shot(page, "e1-colors");
+console.log("menu:", await page.evaluate(()=>document.querySelector(".popover")?.innerText.replace(/\n/g,",")));
+await page.locator(".popover .menu-item", { hasText: "Red" }).first().click(); await w(300);
+console.log("red:", await raw(), await html());
+// link
+await page.evaluate(()=>navigator.clipboard.writeText("https://example.com"));
+await k.press("Control+Home"); await k.press("Shift+End"); await w(500);
+await k.press("Control+k"); await w(300);
+console.log("link:", await raw());
+await shot(page, "e1-final");
+console.log(errors);
+await browser.close();

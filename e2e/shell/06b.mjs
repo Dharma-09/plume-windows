@@ -1,0 +1,13 @@
+import { start, ok } from "./lib.mjs";
+const t = await start(); const { page } = t;
+await page.keyboard.press("Control+3"); await page.waitForTimeout(400);
+await page.keyboard.press("Control+n"); await page.waitForTimeout(400);
+console.log("scrim after ctrl+n", await page.locator(".scrim").count());
+await page.keyboard.press("Escape"); await page.waitForTimeout(400);
+console.log("scrim after esc", await page.locator(".scrim").count());
+await page.locator(".sb-row", { hasText: "Notes" }).first().click(); await page.waitForTimeout(500);
+console.log("on:", await page.evaluate(() => document.querySelector(".sb-row.on .title")?.textContent), "lock", await page.locator(".lock-scrim").count());
+await page.keyboard.press("Control+f"); await page.waitForTimeout(400);
+console.log("wsearch", await page.locator(".wsearch").count());
+await t.shot("06b");
+await t.finish();

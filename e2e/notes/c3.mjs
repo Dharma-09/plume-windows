@@ -1,0 +1,15 @@
+import { boot, newPage, blocks, shot } from "./h.mjs";
+const { browser, page, errors } = await boot(); page.on("console", m=>{ if(m.text().startsWith("UNDO")) console.log(m.text()); });
+await newPage(page);
+const k = page.keyboard;
+const w = (n=250)=>page.waitForTimeout(n);
+const show = async (l)=>console.log(l, JSON.stringify((await blocks(page)).map(b=>b.text)));
+await k.type("T"); await k.press("Enter"); await w();
+await k.type("alpha"); await show("typed");
+await w(1500); await k.type(" beta"); await show("typed2");
+await k.press("Control+z"); await w(); await show("undo1");
+await k.press("Control+z"); await w(); await show("undo2");
+await k.press("Control+y"); await w(); await show("redo1");
+await k.press("Enter"); await w(); await k.type("new"); await w(1500); await k.press("Control+z"); await w(); await show("undo new"); 
+await k.press("Control+z"); await w(); await show("undo enter");
+await browser.close();

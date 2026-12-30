@@ -1,0 +1,30 @@
+import { open, addEvent, evs } from "./lib.mjs";
+const { browser, page, errors, ctx } = await open("Week");
+await ctx.grantPermissions(["clipboard-read","clipboard-write"]);
+await page.setViewportSize({ width: 1280, height: 1000 });
+const log = (...a) => console.log(...a);
+await page.locator(".cal-round[title=More]").click(); await page.getByText("Settings…", { exact: true }).click(); await page.waitForTimeout(500);
+const selByRow = (label) => page.locator(".row", { hasText: label }).locator("select");
+await selByRow("Event length").selectOption({ label: "45 min" });
+await selByRow("Alert before events").selectOption({ label: "None" });
+await page.locator(".row", { hasText: "Also add a task" }).locator("[role=switch], .switch, button").first().click();
+await page.locator(".row", { hasText: "Show week numbers" }).locator("[role=switch], .switch, button").first().click();
+await page.locator(".row", { hasText: "Hide weekends" }).locator("[role=switch], .switch, button").first().click();
+await page.waitForTimeout(300);
+await page.screenshot({ path: "e2e/calendar/10-prefs.png" });
+await page.keyboard.press("Escape"); await page.waitForTimeout(300);
+log("title with week numbers:", await page.locator(".cal-titlebar h1").innerText());
+log("day columns (weekends hidden):", await page.locator(".cal-dayname").count());
+await addEvent(page, "Foo tomorrow 3pm");
+log(await evs(page));
+// reload -> prefs persist?
+await page.reload(); await page.waitForTimeout(1500);
+await page.getByText("Calendar", { exact: true }).first().click(); await page.waitForTimeout(800);
+log("after reload day columns:", await page.locator(".cal-dayname").count(), "events:", await evs(page), "mode on:", await page.locator(".cal-modes .on").innerText());
+// copy free times
+await page.locator(".cal-round[title=More]").click(); await page.getByText("Copy My Free Times").click(); await page.waitForTimeout(800);
+log("clipboard:", (await page.evaluate(() => navigator.clipboard.readText().catch(e => "ERR " + e))).replace(/\n/g, " | ").slice(0, 400));
+await page.locator(".cal-round[title=More]").click(); await page.getByText("Plan My Day").click(); await page.waitForTimeout(800);
+log("toast:", await page.locator(".toast").allInnerTexts());
+log("errors", errors);
+await browser.close();

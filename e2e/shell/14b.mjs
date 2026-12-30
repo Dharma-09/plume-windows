@@ -1,0 +1,11 @@
+import { start, ok } from "./lib.mjs";
+const t = await start(); const { page } = t;
+await page.keyboard.press("Control+,"); await page.waitForTimeout(400);
+await page.keyboard.type("zoom"); await page.waitForTimeout(200); await page.keyboard.press("Enter"); await page.waitForTimeout(500);
+console.log("meetings pane open", await page.locator(".set-content").innerText().then(x=>x.slice(0,50)));
+await page.screenshot({path:"e2e/shell/14b-1.png"});
+await page.locator(".set-search").fill("qqqqzz"); await page.waitForTimeout(300);
+console.log("alive");
+await page.keyboard.press("Escape"); await page.waitForTimeout(500);
+console.log("set-page", await page.locator(".set-page").count(), "search", await page.locator(".set-search").inputValue().catch(e=>"ERR"));
+await t.finish();

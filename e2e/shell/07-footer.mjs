@@ -1,0 +1,18 @@
+import { start, ok } from "./lib.mjs";
+const t = await start(); const { page } = t;
+const items = () => page.locator(".popover [role=menuitem]").allInnerTexts();
+const pick = async (n) => { await page.locator(".popover [role=menuitem]", { hasText: n }).first().click(); await page.waitForTimeout(400); };
+const shellText = () => page.evaluate(() => document.querySelector(".shell-page")?.innerText.slice(0, 150) || "");
+await t.step("account menu", async () => { await page.click(".sb-me"); await page.waitForTimeout(300); console.log("  ", (await items()).join("|")); await t.shot("07-account"); await page.keyboard.press("Escape"); });
+await t.step("account: Sign in -> profile pane", async () => { await page.click(".sb-me"); await pick("Sign in"); ok(await page.locator(".set-page").count()); await t.shot("07-profile"); await page.keyboard.press("Escape"); await page.waitForTimeout(300); });
+await t.step("account: Settings", async () => { await page.click(".sb-me"); await pick("Settings"); ok(await page.locator(".set-page").count()); await page.keyboard.press("Escape"); await page.waitForTimeout(300); });
+for (const th of ["Dark", "Light", "System"]) await t.step("account: appearance " + th, async () => { await page.click(".sb-me"); await pick(th); await page.waitForTimeout(300); const d = await page.evaluate(() => document.documentElement.dataset.theme + "/" + getComputedStyle(document.body).backgroundColor); console.log("  ", d); await t.shot("07-theme-" + th); });
+await t.step("help menu", async () => { await page.click('[aria-label="Help"]'); await page.waitForTimeout(300); console.log("  ", (await items()).join("|")); await t.shot("07-help"); await page.keyboard.press("Escape"); });
+await t.step("help: shortcuts", async () => { await page.click('[aria-label="Help"]'); await pick("Keyboard shortcuts"); ok(/shortcut/i.test(await page.evaluate(() => document.body.innerText))); await page.keyboard.press("Escape"); await page.waitForTimeout(300); });
+await t.step("help: report a bug", async () => { await page.click('[aria-label="Help"]'); await pick("Report a bug"); ok(await page.locator(".set-page").count()); await page.keyboard.press("Escape"); await page.waitForTimeout(300); });
+await t.step("help: version -> about", async () => { await page.click('[aria-label="Help"]'); const it = await items(); console.log("  version item:", it[it.length-1]); await pick("Plume "); ok(await page.locator(".set-page").count()); await page.keyboard.press("Escape"); await page.waitForTimeout(300); });
+await t.step("help: web (graceful)", async () => { const [popup] = await Promise.all([page.waitForEvent("popup", { timeout: 2500 }).catch(() => null), (async () => { await page.click('[aria-label="Help"]'); await pick("Plume on the web"); })()]); console.log("  popup:", popup ? popup.url() : "none"); if (popup) await popup.close(); });
+await t.step("more menu", async () => { await page.click('[aria-label="More"]'); await page.waitForTimeout(300); console.log("  ", (await items()).join("|")); await t.shot("07-more"); await page.keyboard.press("Escape"); });
+for (const [n, re] of [["Library", /Library/], ["Meeting notes", /Meeting|Library/], ["My Tasks", /Tasks/], ["Templates", /Template/], ["People", /People|account|Invite/i], ["Trash", /Trash/]]) await t.step("more: " + n, async () => { await page.click('[aria-label="More"]'); await pick(n); const b = await shellText(); ok(re.test(b), b); });
+await t.step("more: customize sidebar", async () => { await page.click('[aria-label="More"]'); await pick("Customize sidebar"); await page.waitForTimeout(400); await t.shot("07-customize"); ok(await page.locator(".sb-custom-host").count()); });
+await t.finish();

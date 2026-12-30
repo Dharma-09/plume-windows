@@ -1,0 +1,16 @@
+/* The Join bar window (260×44, transparent, always on top). */
+html, body, #root { height: 100%; margin: 0; background: transparent; overflow: hidden; }
+body { font-family: var(--font); font-size: 12.5px; color: var(--text); user-select: none; }
+.jb { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 4px; box-sizing: border-box; }
+.jb button { font: inherit; color: inherit; cursor: default; border: none; background: none; padding: 0; }
+.jb-pill { display: flex; align-items: center; gap: 6px; width: 100%; height: 100%; padding: 0 6px 0 10px; box-sizing: border-box; border-radius: 18px; background: var(--bg-elevated); border: 1px solid var(--border-strong); box-shadow: var(--shadow-1); }
+.jb-pill.urgent { border-color: rgba(255, 59, 48, 0.6); }
+.jb-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.jb-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 5px; height: 100%; }
+.jb-title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 500; }
+.jb-when { flex: none; font-variant-numeric: tabular-nums; color: var(--text-2); font-weight: 500; }
+.jb-pill.urgent .jb-when, .jb-pill.urgent .jb-main svg { color: #ff3b30; font-weight: 700; }
+.jb-join { flex: none; color: #fff !important; font-weight: 600 !important; padding: 4px 10px !important; border-radius: 12px; }
+.jb-join:active { opacity: 0.75; }
+.jb-icon { flex: none; width: 22px; height: 22px; border-radius: 11px; display: grid; place-items: center; color: var(--text-2) !important; }
+.jb-icon:hover { background: var(--bg-hover); color: var(--text) !important; }

@@ -1,0 +1,20 @@
+import { boot, newPage, blocks, shot } from "./h.mjs";
+const { browser, page, errors, ctx } = await boot();
+const k = page.keyboard; const w=(n=300)=>page.waitForTimeout(n);
+await newPage(page); await k.type("Objects"); await k.press("Enter"); await w(300);
+await k.type("/Task"); await k.press("Enter"); await w(500);
+const inp = page.locator(".br-task input, .tk-input, .br input").first();
+console.log("task input html:", await page.evaluate(()=>document.querySelector("[data-block]")?.innerHTML.slice(0,500)));
+console.log("focused:", await page.evaluate(()=>document.activeElement?.tagName+"."+document.activeElement?.className));
+await k.type("Buy milk tomorrow"); await k.press("Enter"); await w(600);
+console.log("task block:", await page.evaluate(()=>document.querySelector(".ne-blocks").innerText.replace(/\n+/g," | ")));
+console.log("sidebar tasks count:", await page.evaluate(()=>document.querySelector(".sb").innerText.match(/Tasks\s*\n?\s*(\d+)/)?.[1]));
+await shot(page,"s2-task");
+// note link
+await page.locator(".ne-tail").click(); await w(300);
+await k.type("/Link to note"); await k.press("Enter"); await w(500);
+await page.getByText("Pick a note to link").click(); await w(400); await shot(page,"s2-notelink");
+console.log("popover:", await page.evaluate(()=>document.querySelector(".popover")?.innerText.replace(/\n+/g," | ").slice(0,200)));
+await k.press("Escape");
+console.log(errors);
+await browser.close();

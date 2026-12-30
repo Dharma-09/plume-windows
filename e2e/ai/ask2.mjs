@@ -1,0 +1,12 @@
+import { launch, URL } from "../helpers.mjs";
+const { browser, page, errors } = await launch();
+await page.goto(URL); await page.waitForTimeout(2000);
+await page.keyboard.press("Control+k"); await page.waitForTimeout(500);
+await page.fill(".ai-ask-input", "When am I free Friday for an hour?");
+await page.keyboard.press("Enter"); await page.waitForTimeout(800);
+await page.screenshot({ path: "e2e/ai/free.png" });
+await page.locator(".ai-card button:has-text('Book')").click(); await page.waitForTimeout(800);
+await page.screenshot({ path: "e2e/ai/free2.png" });
+console.log(await page.locator("body").innerText().then(t=>t.slice(0,300)));
+console.log("errors", errors);
+await browser.close();

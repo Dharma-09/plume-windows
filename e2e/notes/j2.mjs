@@ -1,0 +1,12 @@
+import { boot, newPage, blocks, shot } from "./h.mjs";
+const { browser, page, errors, ctx } = await boot();
+await ctx.grantPermissions(["clipboard-read","clipboard-write"]);
+await newPage(page);
+const k = page.keyboard; const w=(n=250)=>page.waitForTimeout(n);
+await k.type("Menu page"); await k.press("Enter"); await k.type("body text"); await w(500);
+const pop = ()=>page.evaluate(()=>document.querySelector(".popover")?.innerText.replace(/\n+/g," | "));
+const open = async()=>{ await page.locator('[aria-label="Page actions"]').click(); await w(250); };
+const act = async(t)=>{ await page.locator(".ap-row, .action-row, .popover [role=menuitem], .popover [class*=row]", {hasText:t}).first().click(); await w(300); };
+console.log("classes:", await (async()=>{await open(); return page.evaluate(()=>[...new Set([...document.querySelectorAll(".popover *")].map(e=>e.className).filter(Boolean))].join(","))})());
+await act("Appearance & layout"); console.log("APPEARANCE:", await pop()); await shot(page,"j2-appearance");
+await browser.close();

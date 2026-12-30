@@ -1,0 +1,11 @@
+import { launch, URL } from "../helpers.mjs";
+const { browser, page, errors } = await launch(); page.setDefaultTimeout(6000);
+await page.goto(URL); await page.waitForTimeout(1500);
+await page.getByText("Templates", { exact: true }).first().click(); await page.waitForTimeout(800);
+await page.locator(".tg-card").first().click(); await page.getByRole("button", { name: "Use template" }).click(); await page.waitForTimeout(600);
+const els = await page.getByText("Templates", { exact: true }).evaluateAll(es => es.map(e => e.tagName + "." + e.className + " vis=" + (e.offsetParent!==null)));
+console.log(els);
+await page.getByText("Templates", { exact: true }).first().click({force:true}).catch(e=>console.log("click fail", String(e).slice(0,100))); await page.waitForTimeout(800);
+await page.screenshot({ path: "e2e/area-db/t2.png" });
+console.log(await page.locator("body").innerText().then(t=>t.slice(0,100)), errors);
+await browser.close();

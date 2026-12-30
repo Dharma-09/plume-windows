@@ -1,0 +1,17 @@
+import { boot, newPage, blocks, shot } from "./h.mjs";
+const { browser, page, errors } = await boot();
+await newPage(page);
+const k = page.keyboard; const w=(n=250)=>page.waitForTimeout(n);
+const vis = ()=>page.evaluate(()=>[...document.querySelectorAll("[data-block]")].map(r=>(r.className.match(/br-(\w+)/)[1])+":"+r.querySelector("[data-bt]")?.textContent+"@"+r.querySelector(".br-body").style.marginLeft));
+await k.type("T"); await k.press("Enter"); await w(300);
+await k.type("/Toggle"); await k.press("Enter"); await w(300); await k.type("Parent"); await k.press("Enter"); await w(200);
+console.log("after Enter in toggle:", await vis());
+await k.type("child 1"); await w(100);
+console.log(await vis());
+await k.press("Enter"); await k.type("child 2");
+await k.press("Enter"); await k.press("Shift+Tab"); await k.type("after"); await w(200);
+console.log(await vis());
+await page.locator("button.br-toggle").first().click(); await w(300);
+console.log("folded:", await vis());
+console.log("toggle title:", await page.locator("button.br-toggle").first().getAttribute("title"));
+await browser.close();

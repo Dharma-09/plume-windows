@@ -1,0 +1,114 @@
+/* Settings page (Settings.swift SettingsView, SettingsFrame.swift pieces), the Licence pane and lock screen,
+   Report a Bug and About. */
+
+.set-page { display: flex; height: 100%; min-height: 0; background: var(--bg); color: var(--text); }
+.set-side { width: 230px; flex: none; display: flex; flex-direction: column; background: var(--bg-sidebar); border-right: 1px solid var(--border); min-height: 0; }
+.set-searchbox { display: flex; align-items: center; gap: 6px; margin: 14px 10px 8px; padding: 0 9px; height: 30px; border-radius: 6px; background: var(--bg); border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent); }
+.set-search { flex: 1; min-width: 0; border: none; outline: none; background: transparent; color: var(--text); font: inherit; font-size: 13px; }
+.set-list { flex: 1; overflow: auto; padding: 0 6px 12px; }
+.set-section { font-size: 11px; font-weight: 600; color: var(--text-2); padding: 12px 10px 4px; }
+.set-row { display: flex; align-items: center; gap: 9px; width: 100%; padding: 5px 10px; margin-bottom: 1px; border: none; border-radius: 6px; background: transparent; color: var(--text); font: inherit; font-size: 13px; text-align: left; cursor: default; }
+.set-row:hover { background: var(--bg-hover); }
+.set-row.on { background: var(--bg-active); font-weight: 500; }
+.set-icon { display: inline-grid; place-items: center; width: 18px; color: var(--text-2); }
+.set-row.on .set-icon { color: var(--text); }
+.set-none { font-size: 12px; color: var(--text-2); padding: 10px; }
+
+.set-main { flex: 1; min-width: 0; overflow: auto; position: relative; }
+.set-top { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 2px; padding: 10px 12px 0; pointer-events: none; }
+.set-top > * { pointer-events: auto; }
+.set-top .iconbtn[disabled] { opacity: 0.35; pointer-events: none; }
+.set-close { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: none; background: var(--bg-hover); color: var(--text-2); cursor: default; }
+.set-close:hover { background: var(--bg-active); color: var(--text); }
+.set-content { max-width: 720px; margin: 0 auto; padding: 14px 44px 32px; }
+
+.set-caption { font-size: 12px; color: var(--text-2); margin: 6px 0 0; }
+.set-dim { opacity: 0.45; pointer-events: none; }
+.set-card { border-radius: 12px; background: var(--bg-hover); border: 0.5px solid var(--border); }
+.set-content .select.w100 { width: 100px; } .set-content .select.w120 { width: 120px; } .set-content .select.w140 { width: 140px; }
+.set-content .select.w160 { width: 160px; } .set-content .select.w200 { width: 200px; } .set-content .select.w280 { width: 280px; }
+.set-link { border: none; background: none; padding: 0; color: var(--accent); font: inherit; cursor: pointer; }
+.set-link:hover { text-decoration: underline; }
+.set-path { font-size: 12.5px; max-width: 380px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: rtl; text-align: left; }
+.tabular { font-variant-numeric: tabular-nums; }
+
+.set-zones { display: flex; flex-direction: column; gap: 8px; padding: 10px 0; }
+.set-zone { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+
+.set-item { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+.set-emoji { width: 40px; text-align: center; padding: 0 4px; }
+.set-name { flex: 1; min-width: 0; }
+.set-count { width: 28px; text-align: right; font-size: 12px; }
+.set-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; margin: 0 4px; }
+.set-empty { font-size: 13px; margin: 6px 0; }
+
+/* Licence */
+.lic-hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding-bottom: 8px; }
+.lic-glow { display: grid; place-items: center; width: 240px; height: 170px; background: radial-gradient(circle, color-mix(in srgb, var(--t-green) 35%, transparent) 0, transparent 120px); }
+.lic-hero h1 { font-size: 26px; font-weight: 700; margin: 0; font-family: var(--font-display); }
+.lic-hero p { margin: 0; max-width: 520px; }
+.lic-badge { display: inline-flex; align-items: center; gap: 5px; color: var(--t-green); font-size: 13px; margin-top: 4px; }
+.lic-mono { font-family: var(--font-mono); font-size: 12px; }
+.lic-error { color: var(--danger); }
+.lic-included { text-align: center; margin: 24px 0 14px; }
+.lic-included h2 { font-size: 18px; font-weight: 700; margin: 0 0 4px; }
+.lic-included p { margin: 0; }
+.lic-features { overflow: hidden; }
+.lic-fgroup { font-size: 11px; font-weight: 600; color: var(--text-2); padding: 8px 14px; background: var(--bg-hover); }
+.lic-feature { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--border); margin: 0 14px; padding-left: 0; padding-right: 0; }
+.lic-feature[data-last] { border-bottom: none; }
+.lic-feature .muted { font-size: 13px; }
+.lic-fname { font-weight: 600; }
+.lic-check { color: var(--t-green); width: 90px; flex: none; }
+
+/* Lock screen (LicenseLockView): always dark, over everything. */
+.lock-scrim { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: rgba(8, 8, 9, 0.72); backdrop-filter: blur(14px); }
+.lock-card { width: 460px; max-width: calc(100vw - 32px); box-sizing: border-box; padding: 36px 28px 28px; border-radius: 14px; background: #0d0d0e; color: rgba(255, 255, 255, 0.93); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.08); font-family: var(--font); }
+.lock-card.shake { animation: lock-shake 0.35s; }
+@keyframes lock-shake { 20%, 60% { transform: translateX(-6px) } 40%, 80% { transform: translateX(6px) } }
+.lock-head { display: flex; gap: 12px; align-items: center; margin-bottom: 22px; }
+.lock-title { font-size: 17px; font-weight: 600; margin-bottom: 2px; }
+.lock-muted { font-size: 13px; color: #8f8f8f; }
+.lock-label { display: block; font-size: 10.5px; font-weight: 600; letter-spacing: 0.6px; color: #8f8f8f; margin-bottom: 6px; }
+.lock-field { display: block; width: 100%; box-sizing: border-box; height: 36px; padding: 0 12px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.06); color: inherit; font: inherit; font-size: 12.5px; outline: none; }
+.lock-field.mono { font-family: var(--font-mono); }
+.lock-field:focus { border-color: rgba(255, 111, 77, 0.7); }
+.lock-field.bad { border-color: rgba(255, 59, 48, 0.7); }
+.lock-note { font-size: 11.5px; color: #8f8f8f; margin-top: 8px; }
+.lock-note.warn { color: #ff7373; }
+.lock-buttons { display: flex; gap: 8px; margin-top: 20px; }
+.lock-btn { height: 34px; padding: 0 16px; border-radius: 9px; border: none; background: rgba(255, 255, 255, 0.08); color: #fff; font: inherit; font-size: 13px; font-weight: 600; cursor: default; }
+.lock-btn:hover { filter: brightness(1.15); }
+.lock-btn:active { opacity: 0.8; }
+.lock-btn.accent { background: #ff6f4d; color: #000; }
+.lock-btn[disabled] { opacity: 0.45; pointer-events: none; }
+.lock-rule { height: 1px; background: rgba(255, 255, 255, 0.08); margin: 18px 0; }
+.lock-links { display: flex; align-items: center; gap: 16px; font-size: 12px; }
+.lock-link { border: none; background: none; padding: 0; color: #ff6f4d; font: inherit; cursor: pointer; }
+.lock-link:hover { text-decoration: underline; }
+.lock-quit { border: none; background: none; padding: 0; color: #8f8f8f; font: inherit; cursor: default; }
+.lock-quit:hover { color: #fff; }
+
+/* Report a Bug */
+.fb-form { display: flex; flex-direction: column; gap: 14px; padding: 20px 0; }
+.fb-title { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+.fb-small { font-size: 12px; }
+.fb-form .seg { align-self: flex-start; }
+.fb-field { display: flex; flex-direction: column; gap: 5px; }
+.fb-label { font-size: 12px; font-weight: 500; color: var(--text-2); }
+.fb-text { height: 74px !important; resize: vertical; font-size: 13px; border-radius: 8px; }
+.fb-check { display: flex; align-items: flex-start; gap: 6px; font-size: 11.5px; color: var(--text-2); }
+.fb-foot { display: flex; align-items: center; gap: 8px; }
+.fb-error { font-size: 12px; color: var(--danger); }
+.fb-thanks { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 60px 0; text-align: center; }
+.fb-thanks-title { font-size: 16px; font-weight: 600; }
+
+/* About */
+.about-card { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 26px 0; margin-top: 10px; }
+.about-name { font-size: 26px; font-weight: 700; font-family: var(--font-display); }
+.about-fact { display: flex; gap: 12px; align-items: flex-start; padding: 11px 14px; border-bottom: 1px solid var(--border); }
+.about-fact:last-child { border-bottom: none; }
+.about-fact svg { flex: none; margin-top: 2px; }
+.about-center { text-align: center; margin-top: 12px; }
+.about-copy { margin-top: 16px; font-size: 13px; }
+.set-on { display: inline-flex; align-items: center; gap: 5px; color: var(--ok); font-size: 13px; }

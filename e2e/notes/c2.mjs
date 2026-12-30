@@ -1,0 +1,14 @@
+import { boot, newPage, blocks, shot } from "./h.mjs";
+const { browser, page, errors } = await boot();
+await newPage(page);
+const kb = page.keyboard;
+await kb.type("T"); await kb.press("Enter");
+await kb.type("first"); await kb.press("Enter"); await kb.type("second");
+const act = async () => { await page.waitForTimeout(150); return page.evaluate(()=>document.activeElement?.textContent) };
+await kb.press("ArrowUp"); console.log("after up:", await act());
+await kb.press("ArrowDown"); console.log("after down:", await act());
+await kb.press("ArrowUp"); console.log("after up:", await act());
+await kb.press("ArrowUp"); console.log("after up2:", await act());
+await kb.press("ArrowDown"); console.log("after down:", await act());
+console.log(await page.evaluate(()=>{const el=document.activeElement; const s=getSelection(); const r=s.getRangeAt(0).cloneRange(); r.collapse(true); return {rects:r.getClientRects().length, box:el.getBoundingClientRect().toJSON(), r: r.getBoundingClientRect().toJSON(), lh:getComputedStyle(el).lineHeight}}));
+await browser.close();

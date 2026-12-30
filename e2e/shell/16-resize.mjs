@@ -1,0 +1,11 @@
+import { start, ok } from "./lib.mjs";
+const t = await start(); const { page } = t;
+await page.setViewportSize({ width: 960, height: 600 });
+await page.locator(".sb-row", { hasText: "Today" }).first().click(); await page.waitForTimeout(500); await t.shot("16-today-960");
+console.log("inbox shown:", await page.locator(".shell-inbox").count(), "hscroll:", await page.evaluate(() => document.documentElement.scrollWidth > innerWidth));
+await page.keyboard.press("Control+,"); await page.waitForTimeout(400); await t.shot("16-settings-960");
+await page.locator(".set-row", { hasText: "Workspace" }).first().click(); await page.waitForTimeout(300);
+console.log("hscroll in settings:", await page.evaluate(() => { const c = document.querySelector(".set-main"); return c.scrollWidth > c.clientWidth; }));
+await page.setViewportSize({ width: 700, height: 500 }); await page.waitForTimeout(300); await t.shot("16-settings-700");
+await page.keyboard.press("Escape"); await page.keyboard.press("Control+p"); await page.waitForTimeout(300); await t.shot("16-pal-700");
+await t.finish();

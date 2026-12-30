@@ -1,0 +1,17 @@
+import { launch, URL } from "../helpers.mjs";
+import { installMock } from "./mock.mjs";
+const { browser, page, errors } = await launch();
+await installMock(page);
+await page.addInitScript(() => { window.__secrets = { "connection.slack.webhook": "https://hooks.slack.com/services/T/B/x" }; });
+await page.goto(URL, { waitUntil: "domcontentloaded", timeout: 120000 });
+await page.waitForSelector("text=New page", { timeout: 120000 }); await page.waitForTimeout(800);
+const k = page.keyboard; const w = (n = 300) => page.waitForTimeout(n);
+await page.getByText("New page", { exact: true }).first().click(); await w(600);
+await k.type("Chat"); await k.press("Enter"); await k.type("some words"); await w(300);
+await page.locator(".ne-bar .ne-tool", { hasText: "Private" }).click(); await w(600);
+console.log("buttons", await page.evaluate(() => [...document.querySelectorAll(".share button")].map((b) => b.textContent.trim())));
+await page.locator(".share button", { hasText: "Send to Slack" }).click(); await w(600);
+console.log("posts", await page.evaluate(() => (window.__posts || []).map((p) => [p.url, p.body.slice(0, 80)])));
+console.log("toast", await page.evaluate(() => document.querySelector(".ne-toast")?.textContent));
+console.log(errors.filter((e) => !/404|win is not|reading 'start'|unregisterListener/.test(e)));
+await browser.close();

@@ -1,0 +1,55 @@
+import { launch2, URL, txt } from "./util.mjs";
+const { browser, ctx, page, errors } = await launch2();
+await ctx.grantPermissions(["clipboard-read","clipboard-write"], { origin: URL }).catch(()=>{});
+let fetched = [];
+await page.route("https://hooks.slack.com/**", (r) => { fetched.push(r.request().postData()); r.fulfill({ status: 200, headers: {"access-control-allow-origin":"*"}, body: "ok" }); });
+await page.goto(URL, { waitUntil: "domcontentloaded" }); await page.waitForTimeout(2000);
+await page.keyboard.press("Control+,"); await page.waitForTimeout(800);
+console.log("settings open:", await page.locator(".ai-pane, [role=dialog]").count());
+await page.screenshot({ path: "e2e/ai/c-0.png" });
+await page.getByText("Connections", { exact: true }).first().click(); await page.waitForTimeout(900);
+await page.screenshot({ path: "e2e/ai/c-1.png" });
+console.log("cards:", await page.locator(".ai-conn").count());
+// filter search
+await page.locator(".ai-searchbox input").fill("slack"); await page.waitForTimeout(300);
+console.log("slack filter:", await page.locator(".ai-conn").count());
+await page.locator(".ai-conn button", { hasText: "Connect" }).first().click(); await page.waitForTimeout(500);
+await page.screenshot({ path: "e2e/ai/c-2.png" });
+await page.locator(".ai-detail input").fill("https://example.com/nope");
+await page.locator(".ai-detail button", { hasText: "Connect" }).click(); await page.waitForTimeout(400);
+console.log("bad hook:", await txt(page, ".ai-detail p:last-child"));
+await page.locator(".ai-detail input").fill("https://hooks.slack.com/services/T000/B000/XXXX");
+await page.locator(".ai-detail button", { hasText: "Connect" }).click(); await page.waitForTimeout(700);
+console.log("good hook:", await txt(page, ".ai-detail p:last-child"));
+await page.screenshot({ path: "e2e/ai/c-3.png" });
+await page.keyboard.press("Escape"); await page.waitForTimeout(300);
+await page.locator(".ai-searchbox input").fill(""); await page.waitForTimeout(300);
+await page.locator(".ai-tab", { hasText: "Connected" }).click(); await page.waitForTimeout(400);
+console.log("connected tab:", await page.locator(".ai-conn-name").allInnerTexts());
+await page.locator(".ai-conn button", { hasText: "Manage" }).first().click(); await page.waitForTimeout(400);
+await page.locator(".ai-detail button", { hasText: "Send a test message" }).click(); await page.waitForTimeout(800);
+console.log("test msg status:", await txt(page, ".ai-detail p:last-child"), "| posted:", fetched);
+await page.locator(".ai-detail button", { hasText: "Disconnect" }).click(); await page.waitForTimeout(500);
+console.log("after disconnect nothing:", await txt(page, ".ai-empty"));
+// browse again: MCP apps
+await page.locator(".ai-tab", { hasText: "Browse" }).click(); await page.waitForTimeout(300);
+await page.locator(".ai-searchbox input").fill("cursor"); await page.waitForTimeout(300);
+await page.locator(".ai-conn button", { hasText: "Connect" }).first().click(); await page.waitForTimeout(500);
+await page.screenshot({ path: "e2e/ai/c-4.png" });
+console.log("cursor snippet:", await txt(page, ".ai-snippet"));
+await page.locator(".ai-detail button", { hasText: "Copy and mark connected" }).click(); await page.waitForTimeout(500);
+console.log("status:", await txt(page, ".ai-detail p:last-child"));
+await page.keyboard.press("Escape");
+// Group select
+await page.locator(".ai-searchbox input").fill(""); 
+await page.locator(".ai-tab", { hasText: "Browse" }).click();
+await page.screenshot({ path: "e2e/ai/c-5.png" });
+// Outlook / Models / Claude desktop details
+await page.locator(".ai-searchbox input").fill("outlook"); await page.waitForTimeout(300);
+await page.locator(".ai-conn button").first().click(); await page.waitForTimeout(400);
+await page.screenshot({ path: "e2e/ai/c-6.png" });
+await page.locator(".ai-detail input").fill("https://bad.com/x.ics");
+await page.locator(".ai-detail button", { hasText: "Add Calendar" }).click(); await page.waitForTimeout(400);
+console.log("outlook bad:", await txt(page, ".ai-detail p:last-child"));
+console.log("errors", errors);
+await browser.close();

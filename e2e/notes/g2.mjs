@@ -1,0 +1,18 @@
+import { boot, newPage, blocks, shot } from "./h.mjs";
+const { browser, page, errors } = await boot();
+await newPage(page);
+const k = page.keyboard; const w=(n=250)=>page.waitForTimeout(n);
+await k.type("BM"); await k.press("Enter"); await w(300);
+await k.type("/Web bookmark"); await k.press("Enter"); await w(400);
+await page.locator(".bm-input").click(); await k.type("not a url with spaces"); await k.press("Enter"); await w(200);
+await shot(page,"g2-bad"); console.log("bad:", await page.evaluate(()=>document.querySelector(".ne-blocks")?.innerText));
+await page.waitForSelector(".bm-input"); await page.locator(".bm-input").fill("example.com"); await k.press("Enter"); await w(3000);
+await shot(page, "g2-bm");
+console.log("bookmark:", await page.evaluate(()=>document.querySelector(".bm")?.innerText));
+await w(800);
+await page.reload({waitUntil:"domcontentloaded"}); await page.waitForSelector("text=New page"); await w(1500);
+await page.getByText("Notes",{exact:true}).first().click(); await w(500);
+await page.locator("text=BM").first().click(); await w(800);
+console.log("persist:", await page.evaluate(()=>document.querySelector(".bm")?.innerText));
+console.log(errors);
+await browser.close();

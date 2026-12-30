@@ -1,0 +1,47 @@
+import { launch, URL } from "../helpers.mjs";
+const { browser, page, errors } = await launch(); page.setDefaultTimeout(8000);
+const log = (k, v) => console.log(k.padEnd(34), v);
+const shot = (n) => page.screenshot({ path: `e2e/area-db/${n}.png` });
+process.once("uncaughtException", async (e) => { console.log("FAIL", String(e).slice(0,400)); await page.screenshot({ path: "e2e/area-db/w-fail.png" }).catch(()=>{}); process.exit(1); });
+await page.goto(URL); await page.waitForTimeout(1500);
+// settings
+await page.locator('button').filter({ hasText: /^Plume$/ }).last().click(); await page.waitForTimeout(200);
+await page.getByText("Settings", { exact: true }).click(); await page.waitForTimeout(500);
+await page.getByText("Notes & pages", { exact: false }).first().click().catch(async()=>{ await page.getByText("Notes", {exact:false}).first().click(); }); await page.waitForTimeout(400);
+await shot("tw-settings");
+const group = page.locator(".tw-settings-caption").locator("..");
+log("settings caption", await page.locator(".tw-settings-caption").innerText());
+const selects = page.locator("select");
+const cnt = await group.locator("select").count(); log("selects in group", cnt);
+await group.locator("select").nth(0).selectOption("night");
+await group.locator("select").nth(1).selectOption({ index: 1 });
+await group.locator("select").nth(2).selectOption({ index: 2 });
+const switches = group.locator('[role=switch]'); log("switches", await switches.count());
+const states = async () => (await switches.evaluateAll(es => es.map(e => e.getAttribute("aria-checked")))).join(",");
+log("switch states", await states());
+for (let i=0;i<await switches.count();i++) await switches.nth(i).click();
+log("switch after toggle", await states());
+// back out, make a page, open typewriter via toolbar, check prefs applied
+await page.keyboard.press("Escape").catch(()=>{});
+await page.goto(URL); await page.waitForTimeout(1500);
+log("persist prefs (localStorage)", await page.evaluate(() => Object.entries(localStorage).filter(([k]) => /typewriter/.test(k) || /prefs/.test(k)).map(([k, v]) => k + "=" + v.slice(0, 400)).join(" || ")));
+await page.keyboard.press("Control+n"); await page.waitForTimeout(500);
+await page.locator('[contenteditable=true]').first().click(); await page.keyboard.type("Locked doc"); await page.keyboard.press("Enter"); await page.keyboard.type("body text"); await page.waitForTimeout(400);
+await page.getByRole("button", { name: /Typewriter/ }).first().click(); await page.waitForTimeout(800); await shot("tw-prefs-applied");
+log("opened by toolbar", await page.locator(".tw-root").count());
+log("night applied (dark desk)", await page.locator(".tw-root").evaluate(e => getComputedStyle(e).backgroundColor));
+log("footer goal", (await page.locator(".tw-footer").innerText()).replace(/\s+/g, " "));
+await page.keyboard.press("Escape"); await page.waitForTimeout(400);
+log("Esc closes", await page.locator(".tw-root").count());
+// lock page and open
+await page.getByLabel("Page actions").click(); await page.waitForTimeout(300); await shot("note-menu");
+await page.getByText("Lock page").first().click(); await page.waitForTimeout(300); await page.keyboard.press("Escape");
+log("locked badge", await page.getByText("Locked", { exact: true }).count());
+await page.keyboard.press("Control+Alt+t"); await page.waitForTimeout(700);
+log("locked footer", (await page.locator(".tw-footer").innerText().catch(()=>"no footer")).replace(/\s+/g," "));
+await page.keyboard.type("should not appear"); await page.waitForTimeout(500);
+await shot("tw-locked");
+await page.keyboard.press("Escape"); await page.waitForTimeout(300);
+log("body after locked typing", (await page.locator("body").innerText()).includes("should not appear") ? "LEAKED" : "ok not typed");
+log("errors", JSON.stringify(errors.filter(e=>!/40\d/.test(e))));
+await browser.close();

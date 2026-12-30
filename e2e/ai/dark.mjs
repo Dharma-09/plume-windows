@@ -1,0 +1,18 @@
+import { chromium } from "playwright-core";
+const browser = await chromium.launch({ channel: "msedge" });
+const ctx = await browser.newContext({ viewport: { width: 1000, height: 700 }, colorScheme: "dark" });
+const page = await ctx.newPage(); page.setDefaultTimeout(30000);
+await page.goto("http://localhost:1420/", { waitUntil: "domcontentloaded" }); await page.waitForTimeout(2000);
+await page.keyboard.press("Control+k"); await page.waitForTimeout(400);
+await page.fill(".ai-ask-input", "When am I free Friday for an hour?"); await page.keyboard.press("Enter"); await page.waitForTimeout(1500);
+await page.screenshot({ path: "e2e/ai/d-ask.png" });
+await page.keyboard.press("Escape");
+await page.getByText("Plume AI", { exact: true }).first().click(); await page.waitForTimeout(600);
+await page.screenshot({ path: "e2e/ai/d-plan.png" });
+await page.getByText("Library", { exact: true }).first().click(); await page.waitForTimeout(600);
+await page.screenshot({ path: "e2e/ai/d-lib.png" });
+const p2 = await ctx.newPage(); await p2.setViewportSize({ width: 380, height: 560 });
+await p2.goto("http://localhost:1420/panel.html", { waitUntil: "domcontentloaded" }); await p2.waitForTimeout(2000);
+await p2.fill(".pn-field", "Lunch tomorrow 1pm"); await p2.waitForTimeout(300);
+await p2.screenshot({ path: "e2e/ai/d-panel.png" });
+await browser.close();

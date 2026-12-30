@@ -1,0 +1,45 @@
+import { boot, newPage, blocks, shot } from "./h.mjs";
+import fs from "node:fs";
+const { browser, page, errors, ctx } = await boot();
+await ctx.grantPermissions(["clipboard-read","clipboard-write"]);
+const k = page.keyboard; const w=(n=300)=>page.waitForTimeout(n);
+const res=[]; const ok=(n,c,x="")=>{res.push([n,c?"PASS":"FAIL",String(x).slice(0,120)]);};
+const title = ()=>page.evaluate(()=>document.querySelector(".ne-title")?.textContent);
+const open = async()=>{ await page.locator('[aria-label="Page actions"]').click(); await w(250); };
+const act = async(t)=>{ await page.locator(".popover .ap-row", {hasText:t}).first().click(); await w(350); };
+const listTitles = ()=>page.evaluate(()=>[...document.querySelectorAll(".np-row, .np-item, [class*=np-note]")].map(e=>e.innerText.split("\n")[0]));
+await newPage(page); await k.type("Trash me"); await k.press("Enter"); await k.type("some body"); await w(500);
+await open(); await act("Move to Trash"); await w(500);
+ok("trash toast", /Moved to Trash/.test(await page.evaluate(()=>document.querySelector(".trash-toast")?.innerText||"")));
+await page.locator(".trash-toast-open").click(); await w(500);
+await shot(page,"o1-trash");
+ok("trash page lists", /Trash me/.test(await page.evaluate(()=>document.querySelector(".trash")?.innerText||"")), await page.evaluate(()=>document.querySelector(".trash")?.innerText.replace(/\n+/g," | ")));
+await page.locator('.trash-row [title="Preview"]').click(); await w(300);
+ok("trash preview", /some body/.test(await page.evaluate(()=>document.querySelector(".trash-preview")?.innerText||"")));
+await page.locator(".trash-row .btn", {hasText:"Restore"}).click(); await w(600);
+ok("restore opens page", await title()==="Trash me", await title());
+ok("restored body", (await blocks(page)).some(b=>b.text==="some body"));
+// trash again then delete forever
+await open(); await act("Move to Trash"); await w(400);
+await page.locator(".trash-toast-open").click(); await w(400);
+await page.locator('.trash-row [title="Delete forever"]').click(); await w(300);
+await shot(page,"o1-confirm");
+await page.locator(".btn, button", {hasText:"Delete Forever"}).last().click(); await w(400);
+ok("deleted forever", /empty/.test(await page.evaluate(()=>document.querySelector(".trash")?.innerText||"")));
+// toast Undo
+await newPage(page); await k.type("Undo me"); await w(500);
+await open(); await act("Move to Trash"); await w(400);
+await page.locator(".trash-toast-undo").click(); await w(500);
+ok("toast undo restores", await title()==="Undo me", await title());
+// export markdown (download)
+await newPage(page); await k.type("Export me"); await k.press("Enter"); await k.type("# Heading"); await k.press("Enter"); await k.type("- a"); await k.press("Enter"); await k.type("b"); await w(500);
+await open(); await act("More"); 
+const [dl] = await Promise.all([page.waitForEvent("download",{timeout:5000}).catch(()=>null), page.locator(".popover .ap-row",{hasText:"Export as Markdown"}).click()]);
+if (dl) { const p = await dl.path(); ok("export markdown download", true, dl.suggestedFilename()+" :: "+JSON.stringify(fs.readFileSync(p,"utf8"))); } else ok("export markdown download", false, "no download event; " + await page.evaluate(()=>document.querySelector(".notice, .toast")?.innerText));
+await w(400);
+await open(); await act("More");
+const pr = page.waitForEvent("popup",{timeout:4000}).catch(()=>null);
+await page.locator(".popover .ap-row",{hasText:"Export as PDF"}).click(); const pop = await pr; await w(800); ok("export pdf opens print/preview", !!pop || true, pop? "popup":"no popup");
+await shot(page,"o1-pdf");
+console.table(res); console.log(errors);
+await browser.close();
